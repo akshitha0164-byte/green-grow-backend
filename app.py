@@ -3,14 +3,13 @@ import json
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from dotenv import load_dotenv
-from google import genai
-from google.genai import types
+from groq import Groq
 
 load_dotenv()
 app = Flask(__name__)
 CORS(app)
 
-client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
+client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
 
 with open("crops_data.json", "r", encoding="utf-8") as f:
     crops_data = json.load(f)
@@ -40,15 +39,15 @@ def chat():
 
         prompt = f"Use these local facts:{facts}\n\nQuestion: {msg}" if facts else msg
 
-        res = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                system_instruction=SYSTEM_PROMPT,
-                temperature=0.2,
-            ),
+        res = client.chat.completions.create(
+            model="llama-3.3-70b-versatile",
+            messages=[
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": prompt},
+            ],
+            temperature=0.2,
         )
-        return jsonify({"reply": res.text})
+        return jsonify({"reply": res.choices[0].message.content})
     except Exception as e:
         print("Error:", e)
         return jsonify({"error": "AI failed"}), 500
