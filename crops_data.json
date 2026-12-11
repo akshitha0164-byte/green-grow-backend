@@ -1,0 +1,26 @@
+{
+  "turmeric": {
+    "seasons": "Kharif (May-June)",
+    "soil": "Red loamy soil",
+    "common_pests": "Rhizome rot, leaf blotch",
+    "notes": "Avoid waterlogging."
+  },
+  "paddy": {
+    "seasons": "Kharif & Rabi",
+    "soil": "Clayey to loamy soil",
+    "common_pests": "Stem borer, BPH, blast",
+    "notes": "Maintain proper water level."
+  },
+  "maize": {
+    "seasons": "Kharif & Rabi",
+    "soil": "Well-drained loamy soil",
+    "common_pests": "Fall armyworm, stem borer",
+    "notes": "Check early whorl stage for fall armyworm."
+  },
+  "cotton": {
+    "seasons": "Kharif (June-July)",
+    "soil": "Black cotton soil (Regur)",
+    "common_pests": "Pink bollworm, whitefly",
+    "notes": "Use pheromone traps for pink bollworm."
+  }
+}
