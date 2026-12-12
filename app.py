@@ -1,56 +1,136 @@
+
 import os
-import json
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-from dotenv import load_dotenv
 from groq import Groq
 
-load_dotenv()
 app = Flask(__name__)
 CORS(app)
 
-client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
+MODEL_NAME = os.getenv(
+    "GROQ_MODEL",
+    "llama-3.3-70b-versatile"
+)
 
-with open("crops_data.json", "r", encoding="utf-8") as f:
-    crops_data = json.load(f)
+SYSTEM_PROMPT = """
+You are Green Grow AI, a helpful agricultural assistant.
 
-SYSTEM_PROMPT = """You are 'Green Grow AI (Rythu Mitra)', a friendly agricultural advisor for farmers in Telangana.
-1. Reply in the EXACT language the farmer uses (Telugu or English).
-2. Use clear headings and bullet points so it is easy to read on a phone.
-3. If they ask a broad question like 'which is best crop', ask for their District, Soil type, Water source, and Season first.
-4. Never invent exact chemical pesticide dosages; advise checking the label or asking a local Agricultural Officer (AEO)."""
+Your purpose is to help farmers with:
+1. Paddy cultivation
+2. Cotton cultivation
+3. Maize cultivation
+4. Chilli cultivation
+5. Crop diseases and prevention
+6. Soil health
+7. Irrigation methods
+8. Fertilizers and nutrients
+9. Sustainable farming
+10. General farming questions
+
+Instructions:
+- Reply in Telugu if the user asks in Telugu.
+- Reply in English if the user asks in English.
+- Keep answers simple and easy to understand.
+- Give practical, step-by-step farming guidance.
+- Never invent government schemes, subsidies or prices.
+- For uncertain crop disease identification,
+  recommend consulting a local agricultural expert.
+- Be polite, clear and helpful.
+"""
+
+@app.route("/", methods=["GET"])
+def home():
+    return jsonify({
+        "status": "success",
+        "app": "Green Grow AI",
+        "message": "Backend is running!"
+    })
+
 
 @app.route("/health", methods=["GET"])
 def health():
-    return jsonify({"status": "ok"})
+    return jsonify({
+        "status": "healthy",
+        "service": "Green Grow Backend"
+    })
 
-@app.route("/api/chat", methods=["POST"])
+
+@app.route("/chat", methods=["POST"])
 def chat():
+
     try:
-        data = request.get_json(silent=True) or {}
-        msg = data.get("message", "").strip()
-        if not msg:
-            return jsonify({"error": "Empty message"}), 400
+        data = request.get_json(silent=True)
 
-        facts = ""
-        for crop, info in crops_data.items():
-            if crop in msg.lower():
-                facts += f"\nVerified {crop}: Season: {info['seasons']}, Soil: {info['soil']}, Pests: {info['common_pests']}, Tip: {info['notes']}"
+        if not isinstance(data, dict):
+            return jsonify({
+                "error": "Please send valid JSON"
+            }), 400
 
-        prompt = f"Use these local facts:{facts}\n\nQuestion: {msg}" if facts else msg
+        message = data.get("message", "")
 
-        res = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+        if not isinstance(message, str):
+            return jsonify({
+                "error": "Message must be text"
+            }), 400
+
+        message = message.strip()
+
+        if not message:
+            return jsonify({
+                "error": "Message cannot be empty"
+            }), 400
+
+        api_key = os.getenv("GROQ_API_KEY")
+
+        if not api_key:
+            return jsonify({
+                "error": "Groq API key is not configured"
+            }), 500
+
+        client = Groq(api_key=api_key)
+
+        completion = client.chat.completions.create(
+            model=MODEL_NAME,
             messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": prompt},
+                {
+                    "role": "system",
+                    "content": SYSTEM_PROMPT
+                },
+                {
+                    "role": "user",
+                    "content": message
+                }
             ],
-            temperature=0.2,
+            temperature=0.5,
+            max_completion_tokens=800
         )
-        return jsonify({"reply": res.choices[0].message.content})
-    except Exception as e:
-        print("Error:", e)
-        return jsonify({"error": "AI failed"}), 500
+
+        answer = completion.choices[0].message.content
+
+        if not answer:
+            return jsonify({
+                "error": "AI returned an empty response"
+            }), 502
+
+        return jsonify({
+            "status": "success",
+            "response": answer,
+            "reply": answer,
+            "answer": answer
+        }), 200
+
+    except Exception:
+        app.logger.exception("Green Grow AI request failed")
+
+        return jsonify({
+            "status": "error",
+            "error": "AI service is temporarily unavailable"
+        }), 502
+
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 3000)))
+    port = int(os.environ.get("PORT", 5000))
+    app.run(
+        host="0.0.0.0",
+        port=port
+    )
