@@ -1,26 +1,127 @@
+
 {
-  "turmeric": {
-    "seasons": "Kharif (May-June)",
-    "soil": "Red loamy soil",
-    "common_pests": "Rhizome rot, leaf blotch",
-    "notes": "Avoid waterlogging."
+  "Paddy": {
+    "name": "Paddy",
+    "telugu_name": "వరి",
+    "description": "Paddy is an important cereal crop cultivated in water-managed fields.",
+    "soil": "Clayey and loamy soils with good water retention.",
+    "climate": "Warm and humid climate.",
+    "water": "Maintain suitable soil moisture and manage field water according to crop stage.",
+    "stages": [
+      "Seed selection",
+      "Nursery preparation",
+      "Transplanting",
+      "Tillering",
+      "Panicle initiation",
+      "Flowering",
+      "Grain filling",
+      "Harvesting"
+    ],
+    "care": [
+      "Use quality seeds.",
+      "Prepare the field properly.",
+      "Monitor weeds and pests.",
+      "Maintain appropriate water levels.",
+      "Harvest at the correct maturity."
+    ]
   },
-  "paddy": {
-    "seasons": "Kharif & Rabi",
-    "soil": "Clayey to loamy soil",
-    "common_pests": "Stem borer, BPH, blast",
-    "notes": "Maintain proper water level."
+  "Cotton": {
+    "name": "Cotton",
+    "telugu_name": "పత్తి",
+    "description": "Cotton is a commercial fibre crop.",
+    "soil": "Well-drained black cotton soil and suitable loamy soils.",
+    "climate": "Warm climate with adequate sunshine.",
+    "water": "Avoid waterlogging and provide moisture according to crop needs.",
+    "stages": [
+      "Land preparation",
+      "Sowing",
+      "Seedling growth",
+      "Vegetative growth",
+      "Flowering",
+      "Boll formation",
+      "Boll opening",
+      "Harvesting"
+    ],
+    "care": [
+      "Use suitable certified seeds.",
+      "Maintain proper plant spacing.",
+      "Monitor sucking pests and bollworms.",
+      "Avoid excessive irrigation.",
+      "Follow local agricultural recommendations."
+    ]
   },
-  "maize": {
-    "seasons": "Kharif & Rabi",
-    "soil": "Well-drained loamy soil",
-    "common_pests": "Fall armyworm, stem borer",
-    "notes": "Check early whorl stage for fall armyworm."
+  "Maize": {
+    "name": "Maize",
+    "telugu_name": "మొక్కజొన్న",
+    "description": "Maize is a cereal crop used for food, feed and industrial purposes.",
+    "soil": "Well-drained fertile loamy soil.",
+    "climate": "Warm climate with sufficient sunlight.",
+    "water": "Provide adequate moisture, especially during flowering and grain development.",
+    "stages": [
+      "Land preparation",
+      "Sowing",
+      "Germination",
+      "Vegetative growth",
+      "Tasseling",
+      "Silking",
+      "Grain development",
+      "Harvesting"
+    ],
+    "care": [
+      "Use good-quality seeds.",
+      "Maintain suitable spacing.",
+      "Control weeds at early growth stages.",
+      "Monitor fall armyworm and other pests.",
+      "Avoid waterlogging."
+    ]
   },
-  "cotton": {
-    "seasons": "Kharif (June-July)",
-    "soil": "Black cotton soil (Regur)",
-    "common_pests": "Pink bollworm, whitefly",
-    "notes": "Use pheromone traps for pink bollworm."
+  "Chilli": {
+    "name": "Chilli",
+    "telugu_name": "మిరప",
+    "description": "Chilli is an important vegetable and commercial spice crop.",
+    "soil": "Well-drained fertile loamy soil.",
+    "climate": "Warm conditions with suitable humidity.",
+    "water": "Provide regular irrigation without waterlogging.",
+    "stages": [
+      "Nursery preparation",
+      "Seedling development",
+      "Transplanting",
+      "Vegetative growth",
+      "Flowering",
+      "Fruit formation",
+      "Fruit development",
+      "Harvesting"
+    ],
+    "care": [
+      "Use healthy seedlings.",
+      "Maintain field drainage.",
+      "Monitor thrips and mites.",
+      "Check plants regularly for leaf diseases.",
+      "Use locally recommended crop management practices."
+    ]
+  },
+  "Tomato": {
+    "name": "Tomato",
+    "telugu_name": "టమాటా",
+    "description": "Tomato is a widely cultivated vegetable crop.",
+    "soil": "Well-drained fertile loamy soil.",
+    "climate": "Moderate temperatures and good sunlight.",
+    "water": "Maintain consistent soil moisture and avoid waterlogging.",
+    "stages": [
+      "Nursery preparation",
+      "Transplanting",
+      "Vegetative growth",
+      "Flowering",
+      "Fruit setting",
+      "Fruit development",
+      "Harvesting"
+    ],
+    "care": [
+      "Use healthy seedlings.",
+      "Provide suitable plant spacing.",
+      "Monitor fruit borer and whiteflies.",
+      "Remove severely affected plant material safely.",
+      "Follow recommended crop nutrition practices."
+    ]
   }
 }
