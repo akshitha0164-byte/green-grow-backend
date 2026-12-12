@@ -1,5 +1,5 @@
-
 import os
+import json
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from groq import Groq
@@ -7,36 +7,20 @@ from groq import Groq
 app = Flask(__name__)
 CORS(app)
 
-MODEL_NAME = os.getenv(
-    "GROQ_MODEL",
-    "llama-3.3-70b-versatile"
-)
+MODEL = "llama-3.3-70b-versatile"
 
-SYSTEM_PROMPT = """
-You are Green Grow AI, a helpful agricultural assistant.
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+CROP_FILE = os.path.join(BASE_DIR, "crops_data.json")
 
-Your purpose is to help farmers with:
-1. Paddy cultivation
-2. Cotton cultivation
-3. Maize cultivation
-4. Chilli cultivation
-5. Crop diseases and prevention
-6. Soil health
-7. Irrigation methods
-8. Fertilizers and nutrients
-9. Sustainable farming
-10. General farming questions
 
-Instructions:
-- Reply in Telugu if the user asks in Telugu.
-- Reply in English if the user asks in English.
-- Keep answers simple and easy to understand.
-- Give practical, step-by-step farming guidance.
-- Never invent government schemes, subsidies or prices.
-- For uncertain crop disease identification,
-  recommend consulting a local agricultural expert.
-- Be polite, clear and helpful.
-"""
+def load_crop_data():
+    try:
+        with open(CROP_FILE, "r", encoding="utf-8") as file:
+            return json.load(file)
+    except (FileNotFoundError, json.JSONDecodeError):
+        app.logger.exception("Could not load crop data")
+        return {}
+
 
 @app.route("/", methods=["GET"])
 def home():
@@ -55,14 +39,22 @@ def health():
     })
 
 
+@app.route("/crops", methods=["GET"])
+def crops():
+    return jsonify({
+        "status": "success",
+        "crops": load_crop_data()
+    })
+
+
 @app.route("/chat", methods=["POST"])
 def chat():
-
     try:
         data = request.get_json(silent=True)
 
         if not isinstance(data, dict):
             return jsonify({
+                "status": "error",
                 "error": "Please send valid JSON"
             }), 400
 
@@ -70,6 +62,7 @@ def chat():
 
         if not isinstance(message, str):
             return jsonify({
+                "status": "error",
                 "error": "Message must be text"
             }), 400
 
@@ -77,24 +70,57 @@ def chat():
 
         if not message:
             return jsonify({
-                "error": "Message cannot be empty"
+                "status": "error",
+                "error": "Please enter your question"
             }), 400
 
         api_key = os.getenv("GROQ_API_KEY")
 
         if not api_key:
             return jsonify({
+                "status": "error",
                 "error": "Groq API key is not configured"
             }), 500
 
+        crop_data = load_crop_data()
+
         client = Groq(api_key=api_key)
 
-        completion = client.chat.completions.create(
-            model=MODEL_NAME,
+        system_prompt = f"""
+You are Green Grow AI, a helpful agricultural assistant.
+
+Help farmers with:
+- Paddy cultivation
+- Cotton cultivation
+- Maize cultivation
+- Chilli cultivation
+- Tomato cultivation
+- Crop diseases
+- Soil health
+- Irrigation
+- Fertilizers
+- Farming techniques
+
+Available crop information:
+{json.dumps(crop_data, ensure_ascii=False)}
+
+Instructions:
+1. Reply in Telugu when the user asks in Telugu.
+2. Reply in English when the user asks in English.
+3. Give simple and practical farming guidance.
+4. Use the provided crop information when relevant.
+5. Never invent government schemes, prices or pesticide doses.
+6. For uncertain crop diseases, recommend local agricultural
+   expert advice.
+7. Be polite and clear.
+"""
+
+        result = client.chat.completions.create(
+            model=MODEL,
             messages=[
                 {
                     "role": "system",
-                    "content": SYSTEM_PROMPT
+                    "content": system_prompt
                 },
                 {
                     "role": "user",
@@ -105,10 +131,11 @@ def chat():
             max_completion_tokens=800
         )
 
-        answer = completion.choices[0].message.content
+        answer = result.choices[0].message.content
 
         if not answer:
             return jsonify({
+                "status": "error",
                 "error": "AI returned an empty response"
             }), 502
 
@@ -121,7 +148,6 @@ def chat():
 
     except Exception:
         app.logger.exception("Green Grow AI request failed")
-
         return jsonify({
             "status": "error",
             "error": "AI service is temporarily unavailable"
@@ -130,7 +156,4 @@ def chat():
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    app.run(
-        host="0.0.0.0",
-        port=port
-    )
+    app.run(host="0.0.0.0", port=port)
